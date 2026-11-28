@@ -23,8 +23,8 @@ class Transaksi extends Model
 
     protected $casts = [
         'total_harga' => 'decimal:2',
-        'bayar'       => 'decimal:2',
-        'kembalian'   => 'decimal:2',
+        'bayar' => 'decimal:2',
+        'kembalian' => 'decimal:2',
     ];
 
 
