@@ -1,15 +1,38 @@
 {{-- ════════════════════════════════════════════════════════════════
      HALAMAN POS (Kasir) — Pilih barang, atur keranjang, bayar
+     Taruh di: resources/views/kasir/pos.blade.php
      ════════════════════════════════════════════════════════════════ --}}
 @extends('layouts.app')
+
 
 @section('title', 'Transaksi Kasir — Shanum Elektrik')
 @section('page-title', 'Transaksi Kasir')
 @section('breadcrumb', 'Shanum Elektrik / Penjualan / Transaksi')
 
 @section('content')
-{{-- Alpine.js data untuk seluruh halaman POS --}}
-<div x-data="posApp()" x-cloak>
+<div x-data="posApp()" x-cloak class="max-w-[1180px] mx-auto">
+
+    {{-- ── Header halaman: judul, info kasir, nomor invoice ── --}}
+    <div class="flex items-start justify-between gap-4 mb-5">
+        <div class="flex items-start gap-3">
+            {{-- Hamburger khusus mobile (topbar disembunyikan di halaman ini) --}}
+            <button type="button" @click="sidebarOpen = !sidebarOpen"
+                    class="lg:hidden mt-1 p-2 rounded-lg cursor-pointer" style="color:#162447; background-color:#EDE5D4;">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <div>
+                <h1 class="text-3xl font-bold tracking-tight" style="color:#162447;">Transaksi Baru</h1>
+                <p class="text-sm mt-0.5" style="color:#6b7a99;">
+                    Kasir: {{ auth()->user()->name }} · {{ now()->translatedFormat('l, d F Y') }}
+                </p>
+            </div>
+        </div>
+        <span class="shrink-0 px-5 py-3 rounded-xl text-sm font-bold" style="background-color:#EDE5D4; color:#162447;">
+            {{ $noInvoice }}
+        </span>
+    </div>
 
     {{-- Pesan error validasi --}}
     @if($errors->any())
@@ -22,193 +45,166 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_26rem] gap-5 items-start">
 
-        {{-- ══════════════════════════════════════════════════════════
-             KOLOM KIRI — Daftar Barang (2/3 lebar di desktop)
-             ══════════════════════════════════════════════════════════ --}}
-        <div class="lg:col-span-2 space-y-4">
+        {{-- ══════════ KOLOM KIRI — cari, filter, kartu barang ══════════ --}}
+        <div class="space-y-4">
 
-            {{-- Bar pencarian & filter kategori --}}
-            <div class="flex flex-col sm:flex-row gap-3">
-                <div class="flex-1 relative">
-                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="#8a9bb5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                    <input type="text" x-model="cari" placeholder="Cari barang..."
-                           class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border focus:outline-none focus:ring-2"
-                           style="border-color:#EDE5D4; focus:ring-color:#162447;">
+            {{-- Kartu pencarian + filter (label di atas input) --}}
+            <div class="rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-[1fr_15rem] gap-4"
+                 style="background-color:#FBF8F1; border:1px solid #EDE5D4;">
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5" style="color:#162447;">Cari barang</label>
+                    <input type="text" x-model="cari" placeholder="Nama atau kode barang"
+                           class="w-full px-4 py-2.5 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#162447]/30"
+                           style="border:1px solid #DDD3BE; color:#162447;">
                 </div>
-                <select x-model="filterKategori"
-                        class="px-4 py-2.5 rounded-xl text-sm border focus:outline-none"
-                        style="border-color:#EDE5D4;">
-                    <option value="">Semua Kategori</option>
-                    @foreach($kategoris as $kat)
-                        <option value="{{ $kat->id }}">{{ $kat->nama }}</option>
-                    @endforeach
-                </select>
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5" style="color:#162447;">Kategori</label>
+                    <select x-model="filterKategori"
+                            class="w-full px-4 py-2.5 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#162447]/30"
+                            style="border:1px solid #DDD3BE; color:#162447;">
+                        <option value="">Semua kategori</option>
+                        @foreach($kategoris as $kat)
+                            <option value="{{ $kat->id }}">{{ $kat->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
-            {{-- Grid kartu barang --}}
-            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+            {{-- Grid kartu barang: 2 kolom --}}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <template x-for="barang in barangFiltered" :key="barang.id">
-                    <div @click="tambahKeKeranjang(barang)"
-                         class="bg-white rounded-xl p-3 shadow-sm cursor-pointer transition-all duration-150 hover:shadow-md"
-                         style="border:1px solid #EDE5D4;"
-                         :class="{ 'ring-2': false }"
-                         onmouseover="this.style.borderColor='#162447';"
-                         onmouseout="this.style.borderColor='#EDE5D4';">
+                    <div class="rounded-2xl p-4 flex flex-col" style="background-color:#FBF8F1; border:1px solid #EDE5D4;">
+                        <p class="text-xs truncate" style="color:#8a94a8;"
+                           x-text="barang.kode_barang + ' · ' + (barang.kategori ? barang.kategori.nama : '-')"></p>
+                        <p class="text-base font-semibold mt-1 leading-snug" style="color:#162447;" x-text="barang.nama_barang"></p>
+                        <p class="text-lg font-bold mt-1" style="color:#162447;" x-text="formatRupiah(barang.harga_jual)"></p>
 
-                        {{-- Badge stok --}}
-                        <div class="flex justify-end mb-2">
-                            <span class="text-xs px-2 py-0.5 rounded-full font-medium"
-                                  :style="badgeStyle(barang.status_stok_label)">
-                                <span x-text="'Stok: ' + barang.stok"></span>
-                            </span>
+                        <div class="mt-2">
+                            <span class="inline-block text-xs px-2.5 py-0.5 rounded-full font-semibold"
+                                  :style="badgeStyle(barang)" x-text="'Stok ' + barang.stok"></span>
                         </div>
 
-                        <p class="text-sm font-semibold truncate" style="color:#162447;" x-text="barang.nama_barang"></p>
-                        <p class="text-xs mt-0.5 truncate" style="color:#8a9bb5;" x-text="barang.kategori ? barang.kategori.nama : '-'"></p>
-                        <p class="text-sm font-bold mt-2" style="color:#162447;" x-text="formatRupiah(barang.harga_jual)"></p>
+                        <button type="button" @click="tambahKeKeranjang(barang)"
+                                class="mt-3 w-full py-2.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors"
+                                style="background-color:#162447; color:#ffffff;"
+                                onmouseover="this.style.backgroundColor='#1e3060';"
+                                onmouseout="this.style.backgroundColor='#162447';">
+                            Tambah ke keranjang
+                        </button>
                     </div>
                 </template>
             </div>
 
-            {{-- Jika tidak ada barang --}}
             <div x-show="barangFiltered.length === 0" class="text-center py-12">
                 <p class="text-sm" style="color:#8a9bb5;">Tidak ada barang yang cocok.</p>
             </div>
         </div>
 
-        {{-- ══════════════════════════════════════════════════════════
-             KOLOM KANAN — Keranjang & Pembayaran (1/3 lebar)
-             ══════════════════════════════════════════════════════════ --}}
-        <div class="space-y-4">
-            <div class="bg-white rounded-2xl shadow-sm overflow-hidden" style="border:1px solid #EDE5D4;">
+        {{-- ══════════ KOLOM KANAN — keranjang & pembayaran ══════════ --}}
+        <div class="rounded-2xl p-5 lg:sticky lg:top-4" style="background-color:#FBF8F1; border:1px solid #EDE5D4;">
+            <h2 class="text-xl font-bold" style="color:#162447;">Keranjang</h2>
 
-                {{-- Header keranjang --}}
-                <div class="px-5 py-4" style="background-color:#162447;">
-                    <h3 class="text-sm font-semibold" style="color:#F7F1E5;">
-                        <svg class="inline w-4 h-4 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
-                        </svg>
-                        Keranjang
-                        <span class="ml-1 text-xs font-normal" style="color:#8a9bb5;" x-text="'(' + keranjang.length + ' item)'"></span>
-                    </h3>
-                </div>
-
-                {{-- Daftar item di keranjang --}}
-                <div class="divide-y max-h-80 overflow-y-auto" style="border-color:#EDE5D4;">
-                    <template x-for="(item, index) in keranjang" :key="item.barang_id">
-                        <div class="px-4 py-3">
-                            <div class="flex justify-between items-start">
-                                <div class="flex-1 min-w-0 mr-2">
-                                    <p class="text-sm font-medium truncate" style="color:#162447;" x-text="item.nama"></p>
-                                    <p class="text-xs" style="color:#8a9bb5;" x-text="formatRupiah(item.harga) + ' × ' + item.qty"></p>
-                                </div>
-                                <p class="text-sm font-semibold whitespace-nowrap" style="color:#162447;" x-text="formatRupiah(item.harga * item.qty)"></p>
-                            </div>
-                            {{-- Tombol +/- dan hapus --}}
-                            <div class="flex items-center gap-2 mt-2">
-                                <button @click="kurangiQty(index)" class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold transition-colors cursor-pointer"
-                                        style="background-color:#F7F1E5; color:#162447;"
-                                        onmouseover="this.style.backgroundColor='#EDE5D4';"
-                                        onmouseout="this.style.backgroundColor='#F7F1E5';">−</button>
-                                <span class="text-sm font-semibold w-6 text-center" style="color:#162447;" x-text="item.qty"></span>
-                                <button @click="tambahQty(index)" class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold transition-colors cursor-pointer"
-                                        style="background-color:#F7F1E5; color:#162447;"
-                                        onmouseover="this.style.backgroundColor='#EDE5D4';"
-                                        onmouseout="this.style.backgroundColor='#F7F1E5';"
-                                        :disabled="item.qty >= item.stok">+</button>
-                                <button @click="hapusItem(index)" class="ml-auto text-xs px-2 py-1 rounded-lg transition-colors cursor-pointer"
-                                        style="color:#991b1b; background-color:#fef2f2;"
-                                        onmouseover="this.style.backgroundColor='#fecaca';"
-                                        onmouseout="this.style.backgroundColor='#fef2f2';">Hapus</button>
+            {{-- Daftar item --}}
+            <div class="mt-3">
+                <template x-for="(item, index) in keranjang" :key="item.barang_id">
+                    <div class="py-3" style="border-bottom:1px solid #EDE5D4;">
+                        <div class="flex justify-between items-start gap-3">
+                            <p class="text-sm font-semibold" style="color:#162447;" x-text="item.nama"></p>
+                            <p class="text-sm font-semibold whitespace-nowrap" style="color:#162447;"
+                               x-text="formatRupiah(item.harga * item.qty)"></p>
+                        </div>
+                        <div class="flex justify-between items-center mt-1.5">
+                            <p class="text-xs" style="color:#8a94a8;" x-text="formatRupiah(item.harga) + ' per pcs'"></p>
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="kurangiQty(index)"
+                                        class="w-8 h-8 rounded-lg flex items-center justify-center bg-white cursor-pointer"
+                                        style="border:1px solid #DDD3BE; color:#162447;">−</button>
+                                <span class="text-sm font-semibold w-4 text-center" style="color:#162447;" x-text="item.qty"></span>
+                                <button type="button" @click="tambahQty(index)" :disabled="item.qty >= item.stok"
+                                        class="w-8 h-8 rounded-lg flex items-center justify-center bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                        style="border:1px solid #DDD3BE; color:#162447;">+</button>
                             </div>
                         </div>
-                    </template>
-                </div>
+                    </div>
+                </template>
 
-                {{-- Keranjang kosong --}}
-                <div x-show="keranjang.length === 0" class="px-4 py-8 text-center">
+                <div x-show="keranjang.length === 0" class="py-8 text-center">
                     <p class="text-sm" style="color:#8a9bb5;">Keranjang masih kosong</p>
                 </div>
+            </div>
 
-                {{-- Total & Pembayaran --}}
-                <div class="px-4 py-4 space-y-3" style="border-top:1px solid #EDE5D4;">
-                    {{-- Total --}}
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm font-semibold" style="color:#162447;">Total</span>
-                        <span class="text-lg font-bold" style="color:#162447;" x-text="formatRupiah(totalHarga)"></span>
-                    </div>
-
-                    {{-- Input uang tunai --}}
-                    <div>
-                        <label class="text-xs font-medium mb-1 block" style="color:#8a9bb5;">Uang Tunai (Rp)</label>
-                        <input type="number" x-model.number="bayar" min="0" placeholder="0"
-                               class="w-full px-3 py-2.5 rounded-xl text-sm border text-right font-semibold focus:outline-none focus:ring-2"
-                               style="border-color:#EDE5D4; color:#162447;">
-                    </div>
-
-                    {{-- Kembalian --}}
-                    <div class="flex justify-between items-center px-3 py-2 rounded-xl" style="background-color:#F7F1E5;">
-                        <span class="text-sm" style="color:#8a9bb5;">Kembalian</span>
-                        <span class="text-sm font-bold"
-                              :style="kembalian >= 0 ? 'color:#059669;' : 'color:#dc2626;'"
-                              x-text="formatRupiah(kembalian)"></span>
-                    </div>
-
-                    {{-- Tombol Bayar --}}
-                    <form method="POST" action="{{ route('kasir.store') }}" x-ref="formBayar">
-                        @csrf
-                        {{-- Hidden inputs di-generate oleh Alpine --}}
-                        <template x-for="(item, i) in keranjang" :key="'f'+item.barang_id">
-                            <div>
-                                <input type="hidden" :name="'items['+i+'][barang_id]'" :value="item.barang_id">
-                                <input type="hidden" :name="'items['+i+'][qty]'" :value="item.qty">
-                            </div>
-                        </template>
-                        <input type="hidden" name="bayar" :value="bayar">
-
-                        <button type="submit"
-                                :disabled="!bisaBayar"
-                                class="w-full py-3 rounded-xl text-sm font-semibold transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                                style="background-color:#162447; color:#F7F1E5;"
-                                onmouseover="if(!this.disabled) this.style.backgroundColor='#1e3060';"
-                                onmouseout="this.style.backgroundColor='#162447';">
-                            Bayar
-                        </button>
-                    </form>
+            {{-- Subtotal & total --}}
+            <div class="mt-3 space-y-1.5">
+                <div class="flex justify-between text-sm" style="color:#6b7a99;">
+                    <span x-text="'Subtotal (' + totalQty + ' item)'"></span>
+                    <span x-text="formatRupiah(totalHarga)"></span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-xl font-bold" style="color:#162447;">Total</span>
+                    <span class="text-xl font-bold" style="color:#162447;" x-text="formatRupiah(totalHarga)"></span>
                 </div>
             </div>
+
+            {{-- Uang tunai --}}
+            <div class="mt-4">
+                <label class="block text-sm font-semibold mb-1.5" style="color:#162447;">Uang tunai diterima</label>
+                <input type="text" inputmode="numeric" autocomplete="off"
+                       :value="bayarTampil" @input="onInputBayar($event)" placeholder="Rp 0"
+                       class="w-full px-4 py-3 rounded-lg text-lg font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#162447]/30"
+                       style="border:1px solid #DDD3BE; color:#162447;">
+            </div>
+
+            {{-- Kembalian / kurang --}}
+            <div class="mt-3 flex justify-between items-center px-4 py-3 rounded-xl"
+                 :style="kembalian >= 0 ? 'background-color:#d9eedf; color:#166534;' : 'background-color:#fee2e2; color:#991b1b;'">
+                <span class="text-sm font-semibold" x-text="kembalian >= 0 ? 'Kembalian' : 'Kurang'"></span>
+                <span class="text-xl font-bold" x-text="formatRupiah(Math.abs(kembalian))"></span>
+            </div>
+
+            {{-- Form bayar --}}
+            <form method="POST" action="{{ route('kasir.store') }}" class="mt-3">
+                @csrf
+                <template x-for="(item, i) in keranjang" :key="'f'+item.barang_id">
+                    <div>
+                        <input type="hidden" :name="'items['+i+'][barang_id]'" :value="item.barang_id">
+                        <input type="hidden" :name="'items['+i+'][qty]'" :value="item.qty">
+                    </div>
+                </template>
+                <input type="hidden" name="bayar" :value="bayar">
+
+                <button type="submit" :disabled="!bisaBayar"
+                        class="w-full py-3.5 rounded-xl text-base font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        style="background-color:#162447; color:#ffffff;"
+                        onmouseover="if(!this.disabled) this.style.backgroundColor='#1e3060';"
+                        onmouseout="this.style.backgroundColor='#162447';">
+                    Bayar dan simpan transaksi
+                </button>
+            </form>
+
+            <p class="mt-3 text-xs leading-relaxed" style="color:#6b7a99;">
+                Setelah disimpan, stok barang berkurang otomatis dan transaksi masuk ke riwayat.
+            </p>
         </div>
     </div>
 </div>
 
-{{-- ═══════════════════════════════════════════════════════════════
-     Alpine.js Logic — POS App
-     ═══════════════════════════════════════════════════════════════ --}}
 <script>
 function posApp() {
     return {
-        // Data barang dari server (di-pass sebagai JSON)
         semuaBarang: @json($barangs),
         kategoris: @json($kategoris),
 
-        // State pencarian & filter
         cari: '',
         filterKategori: '',
-
-        // Keranjang belanja
         keranjang: [],
 
-        // Pembayaran
-        bayar: 0,
+        bayar: 0,          // angka murni (dikirim ke server)
+        bayarTampil: '',   // teks berformat "Rp 150.000" (hanya tampilan)
 
-        // ─── Computed: barang yang sudah difilter ───
         get barangFiltered() {
             let hasil = this.semuaBarang;
-            // Filter berdasarkan pencarian
             if (this.cari) {
                 const q = this.cari.toLowerCase();
                 hasil = hasil.filter(b =>
@@ -216,7 +212,6 @@ function posApp() {
                     b.kode_barang.toLowerCase().includes(q)
                 );
             }
-            // Filter berdasarkan kategori
             if (this.filterKategori) {
                 const katId = parseInt(this.filterKategori);
                 hasil = hasil.filter(b => b.kategori_id === katId);
@@ -224,29 +219,23 @@ function posApp() {
             return hasil;
         },
 
-        // ─── Computed: total harga ───
         get totalHarga() {
-            return this.keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+            return this.keranjang.reduce((s, i) => s + i.harga * i.qty, 0);
         },
-
-        // ─── Computed: kembalian ───
+        get totalQty() {
+            return this.keranjang.reduce((s, i) => s + i.qty, 0);
+        },
         get kembalian() {
             return (this.bayar || 0) - this.totalHarga;
         },
-
-        // ─── Computed: tombol bayar aktif? ───
         get bisaBayar() {
-            return this.keranjang.length > 0 && this.bayar >= this.totalHarga && this.totalHarga > 0;
+            return this.keranjang.length > 0 && this.totalHarga > 0 && this.bayar >= this.totalHarga;
         },
 
-        // ─── Method: tambah barang ke keranjang ───
         tambahKeKeranjang(barang) {
-            const existing = this.keranjang.find(k => k.barang_id === barang.id);
-            if (existing) {
-                // Jangan melebihi stok
-                if (existing.qty < barang.stok) {
-                    existing.qty++;
-                }
+            const ada = this.keranjang.find(k => k.barang_id === barang.id);
+            if (ada) {
+                if (ada.qty < barang.stok) ada.qty++;
             } else {
                 this.keranjang.push({
                     barang_id: barang.id,
@@ -257,32 +246,34 @@ function posApp() {
                 });
             }
         },
-
-        tambahQty(index) {
-            if (this.keranjang[index].qty < this.keranjang[index].stok) {
-                this.keranjang[index].qty++;
-            }
+        tambahQty(i) {
+            if (this.keranjang[i].qty < this.keranjang[i].stok) this.keranjang[i].qty++;
         },
-        kurangiQty(index) {
-            if (this.keranjang[index].qty > 1) {
-                this.keranjang[index].qty--;
-            } else {
-                this.hapusItem(index);
-            }
+        kurangiQty(i) {
+            if (this.keranjang[i].qty > 1) this.keranjang[i].qty--;
+            else this.hapusItem(i);
         },
-        hapusItem(index) {
-            this.keranjang.splice(index, 1);
+        hapusItem(i) {
+            this.keranjang.splice(i, 1);
         },
 
-        // ─── Formatter Rupiah ───
+        // Ketik angka saja → otomatis jadi "Rp 150.000"
+        onInputBayar(e) {
+            const digit = e.target.value.replace(/\D/g, '');
+            this.bayar = digit ? parseInt(digit, 10) : 0;
+            this.bayarTampil = digit ? this.formatRupiah(this.bayar) : '';
+            e.target.value = this.bayarTampil;
+        },
+
         formatRupiah(angka) {
             return 'Rp ' + Number(angka).toLocaleString('id-ID');
         },
 
-        // ─── Badge stok sesuai status_stok ───
-        badgeStyle(status) {
-            if (status === 'menipis') return 'background-color:#fef3c7; color:#92400e;';
-            return 'background-color:#ecfdf5; color:#059669;'; // aman
+        // Hijau = aman, kuning = menipis, merah = hampir habis (≤ 5)
+        badgeStyle(b) {
+            if (b.stok <= 5) return 'background-color:#fee2e2; color:#991b1b;';
+            if (b.status_stok_label === 'menipis') return 'background-color:#fef3c7; color:#92400e;';
+            return 'background-color:#dcfce7; color:#166534;';
         }
     }
 }

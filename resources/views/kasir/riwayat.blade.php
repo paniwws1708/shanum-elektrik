@@ -1,108 +1,286 @@
-{{-- ════════════════════════════════════════════════════════════════
-     RIWAYAT PENJUALAN — Daftar transaksi kasir
-     ════════════════════════════════════════════════════════════════ --}}
+
 @extends('layouts.app')
 
-@section('title', 'Riwayat Penjualan — Shanum Elektrik')
-@section('page-title', 'Riwayat Penjualan')
+@section('title', 'Riwayat Transaksi - Shanum Elektrik')
+@section('page-title', 'Penjualan')
 @section('breadcrumb', 'Shanum Elektrik / Penjualan / Riwayat')
 
 @section('content')
 
-{{-- Form pencarian & filter --}}
-<div class="bg-white rounded-2xl shadow-sm p-5 mb-5" style="border:1px solid #EDE5D4;">
-    <form method="GET" action="{{ route('kasir.riwayat') }}" class="flex flex-col sm:flex-row gap-3">
-        {{-- Input cari no invoice --}}
-        <div class="flex-1 relative">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="#8a9bb5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-            <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari no. invoice..."
-                   class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border focus:outline-none focus:ring-2"
-                   style="border-color:#EDE5D4;">
-        </div>
+<div class="space-y-5">
 
-        {{-- Filter kategori --}}
-        <select name="kategori_id"
-                class="px-4 py-2.5 rounded-xl text-sm border focus:outline-none"
-                style="border-color:#EDE5D4;">
-            <option value="">Semua Kategori</option>
-            @foreach($kategoris as $kat)
-                <option value="{{ $kat->id }}" {{ request('kategori_id') == $kat->id ? 'selected' : '' }}>
-                    {{ $kat->nama }}
-                </option>
-            @endforeach
-        </select>
-
-        <button type="submit"
-                class="px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer"
-                style="background-color:#162447; color:#F7F1E5;"
-                onmouseover="this.style.backgroundColor='#1e3060';"
-                onmouseout="this.style.backgroundColor='#162447';">
-            Cari
-        </button>
-
-        @if(request('cari') || request('kategori_id'))
-            <a href="{{ route('kasir.riwayat') }}"
-               class="px-5 py-2.5 rounded-xl text-sm font-medium text-center transition-colors"
-               style="border:1px solid #EDE5D4; color:#8a9bb5;"
-               onmouseover="this.style.backgroundColor='#F7F1E5';"
-               onmouseout="this.style.backgroundColor='';">
-                Reset
-            </a>
-        @endif
-    </form>
-</div>
-
-{{-- Tabel riwayat --}}
-<div class="bg-white rounded-2xl shadow-sm overflow-hidden" style="border:1px solid #EDE5D4;">
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr style="background-color:#F7F1E5;">
-                    <th class="text-left px-5 py-3 font-semibold" style="color:#162447;">No. Invoice</th>
-                    <th class="text-left px-5 py-3 font-semibold" style="color:#162447;">Tanggal</th>
-                    <th class="text-left px-5 py-3 font-semibold" style="color:#162447;">Kasir</th>
-                    <th class="text-right px-5 py-3 font-semibold" style="color:#162447;">Total</th>
-                    <th class="text-right px-5 py-3 font-semibold" style="color:#162447;">Bayar</th>
-                    <th class="text-center px-5 py-3 font-semibold" style="color:#162447;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y" style="border-color:#EDE5D4;">
-                @forelse($transaksis as $trx)
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-5 py-3 font-medium" style="color:#162447;">{{ $trx->no_invoice }}</td>
-                        <td class="px-5 py-3" style="color:#8a9bb5;">{{ $trx->created_at->format('d/m/Y H:i') }}</td>
-                        <td class="px-5 py-3" style="color:#8a9bb5;">{{ $trx->kasir->name ?? '-' }}</td>
-                        <td class="px-5 py-3 text-right font-semibold" style="color:#162447;">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
-                        <td class="px-5 py-3 text-right" style="color:#8a9bb5;">Rp {{ number_format($trx->bayar, 0, ',', '.') }}</td>
-                        <td class="px-5 py-3 text-center">
-                            <a href="{{ route('kasir.show', $trx) }}"
-                               class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                               style="background-color:#F7F1E5; color:#162447;"
-                               onmouseover="this.style.backgroundColor='#EDE5D4';"
-                               onmouseout="this.style.backgroundColor='#F7F1E5';">
-                                Detail
-                            </a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="px-5 py-8 text-center" style="color:#8a9bb5;">
-                            Belum ada transaksi.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+    {{-- JUDUL --}}
+    <div>
+        <h2 class="text-3xl font-bold" style="color:#162447;">
+            Riwayat Transaksi
+        </h2>
+        <p class="text-sm mt-1" style="color:#718096;">
+            Riwayat transaksi penjualan yang telah dilakukan.
+        </p>
     </div>
 
-    {{-- Pagination --}}
-    @if($transaksis->hasPages())
-        <div class="px-5 py-4" style="border-top:1px solid #EDE5D4;">
-            {{ $transaksis->links() }}
+    {{-- FILTER TRANSAKSI --}}
+    <div class="rounded-2xl p-5"
+         style="background:#FCF9F2;border:1px solid #EDE5D4;">
+
+        <form method="GET"
+              action="{{ route('kasir.riwayat') }}"
+              class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3">
+
+            <div class="xl:col-span-4">
+                <label class="block text-sm font-semibold mb-2"
+                       style="color:#162447;">
+                    Cari transaksi
+                </label>
+
+                <input type="text"
+                       name="cari"
+                       value="{{ request('cari') }}"
+                       placeholder="No. invoice atau nama barang"
+                       class="w-full rounded-xl px-3 py-3 text-sm bg-white"
+                       style="border:1px solid #D8CEBB;">
+            </div>
+
+            <div class="xl:col-span-2">
+                <label class="block text-sm font-semibold mb-2"
+                       style="color:#162447;">
+                    Filter kategori barang
+                </label>
+
+                <select name="kategori_id"
+                        class="w-full rounded-xl px-3 py-3 text-sm bg-white"
+                        style="border:1px solid #D8CEBB;">
+
+                    <option value="">Semua kategori</option>
+
+                    @foreach($kategoris as $kategori)
+                        <option value="{{ $kategori->id }}"
+                            {{ request('kategori_id') == $kategori->id ? 'selected' : '' }}>
+                            {{ $kategori->nama }}
+                        </option>
+                    @endforeach
+
+                </select>
+            </div>
+
+            <div class="xl:col-span-2">
+                <label class="block text-sm font-semibold mb-2"
+                       style="color:#162447;">
+                    Dari tanggal
+                </label>
+
+                <input type="date"
+                       name="dari_tanggal"
+                       value="{{ request('dari_tanggal') }}"
+                       class="w-full rounded-xl px-3 py-3 text-sm bg-white"
+                       style="border:1px solid #D8CEBB;">
+            </div>
+
+            <div class="xl:col-span-2">
+                <label class="block text-sm font-semibold mb-2"
+                       style="color:#162447;">
+                    Sampai tanggal
+                </label>
+
+                <input type="date"
+                       name="sampai_tanggal"
+                       value="{{ request('sampai_tanggal') }}"
+                       class="w-full rounded-xl px-3 py-3 text-sm bg-white"
+                       style="border:1px solid #D8CEBB;">
+            </div>
+
+            <div class="xl:col-span-2 flex items-end">
+                <button type="submit"
+                        class="w-full rounded-xl py-3 font-semibold text-sm"
+                        style="background:#EDE1C7;color:#162447;">
+                    Terapkan
+                </button>
+            </div>
+
+            @if(request()->hasAny([
+                'cari',
+                'kategori_id',
+                'dari_tanggal',
+                'sampai_tanggal'
+            ]))
+                <div class="xl:col-span-12">
+                    <a href="{{ route('kasir.riwayat') }}"
+                       class="text-sm underline"
+                       style="color:#718096;">
+                        Reset filter
+                    </a>
+                </div>
+            @endif
+
+        </form>
+    </div>
+
+    {{-- TABEL TRANSAKSI --}}
+    <div class="rounded-2xl overflow-hidden"
+         style="background:#FCF9F2;border:1px solid #EDE5D4;">
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-sm">
+
+                <thead>
+                    <tr style="color:#64748b;border-bottom:1px solid #E5DCCB;">
+
+                        <th class="px-4 py-4 text-left whitespace-nowrap">
+                            No. invoice
+                        </th>
+
+                        <th class="px-4 py-4 text-left whitespace-nowrap">
+                            Waktu
+                        </th>
+
+                        <th class="px-4 py-4 text-left whitespace-nowrap">
+                            Dilayani oleh
+                        </th>
+
+                        <th class="px-4 py-4 text-left">
+                            Barang
+                        </th>
+
+                        <th class="px-4 py-4 text-right">
+                            Total
+                        </th>
+
+                        <th class="px-4 py-4 text-right">
+                            Bayar
+                        </th>
+
+                        <th class="px-4 py-4 text-right">
+                            Kembalian
+                        </th>
+
+                        <th class="px-4 py-4 text-center">
+                            Status
+                        </th>
+
+                        <th class="px-4 py-4 text-center">
+                            Aksi
+                        </th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @forelse($transaksis as $trx)
+
+                        <tr class="hover:bg-white transition-colors"
+                            style="border-bottom:1px solid #EDE5D4;">
+
+                            <td class="px-4 py-4 font-semibold whitespace-nowrap"
+                                style="color:#162447;">
+                                {{ $trx->no_invoice }}
+                            </td>
+
+                            <td class="px-4 py-4 whitespace-nowrap"
+                                style="color:#64748b;">
+                                {{ $trx->created_at->format('d M, H.i') }}
+                            </td>
+
+                            <td class="px-4 py-4 whitespace-nowrap"
+                                style="color:#334155;">
+                                {{ $trx->kasir->name ?? '-' }}
+                                  @if($trx->kasir) 
+                                    <span class="text-xs" style="color:#8a9bb5;">· {{ ucwords(str_replace('_', ' ', $trx->kasir->role)) }}</span>
+                                  @endif 
+                            </td>
+
+                            <td class="px-4 py-4"
+                                style="color:#334155;min-width:180px;">
+
+                                @php
+                                    $namaBarang = $trx->details
+                                        ->pluck('nama_barang');
+                                @endphp
+
+                                {{ $namaBarang->first() ?? '-' }}
+
+                                @if($namaBarang->count() > 1)
+                                    <span style="color:#718096;">
+                                        + {{ $namaBarang->count() - 1 }} lainnya
+                                    </span>
+                                @endif
+
+                            </td>
+
+                            <td class="px-4 py-4 text-right font-bold whitespace-nowrap"
+                                style="color:#162447;">
+                                Rp{{ number_format($trx->total_harga, 0, ',', '.') }}
+                            </td>
+
+                            <td class="px-4 py-4 text-right whitespace-nowrap"
+                                style="color:#334155;">
+                                Rp{{ number_format($trx->bayar, 0, ',', '.') }}
+                            </td>
+
+                            <td class="px-4 py-4 text-right whitespace-nowrap"
+                                style="color:#334155;">
+                                Rp{{ number_format($trx->kembalian, 0, ',', '.') }}
+                            </td>
+
+                            <td class="px-4 py-4 text-center">
+                                <span class="inline-flex px-3 py-1 rounded-full text-xs font-semibold"
+                                      style="background:#D8EDDF;color:#166534;">
+                                    Selesai
+                                </span>
+                            </td>
+
+                            <td class="px-4 py-4 text-center">
+                                <a href="{{ route('kasir.show', $trx) }}"
+                                   class="font-semibold underline whitespace-nowrap"
+                                   style="color:#162447;">
+                                    Detail
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="9"
+                                class="text-center py-12"
+                                style="color:#718096;">
+                                Belum ada transaksi yang ditemukan.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
         </div>
-    @endif
+
+        {{-- PAGINATION --}}
+        <div class="px-5 py-4 flex flex-col sm:flex-row
+                    justify-between items-center gap-3"
+             style="border-top:1px solid #EDE5D4;">
+
+            <p class="text-sm" style="color:#718096;">
+                Menampilkan
+                {{ $transaksis->firstItem() ?? 0 }}
+                sampai
+                {{ $transaksis->lastItem() ?? 0 }}
+                dari
+                {{ $transaksis->total() }}
+                transaksi
+            </p>
+
+            <div>
+                {{ $transaksis->links() }}
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
 @endsection

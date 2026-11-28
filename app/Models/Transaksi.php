@@ -54,11 +54,11 @@ class Transaksi extends Model
         $prefix = self::AWALAN_INVOICE . $tanggal . '-';
 
         // 2. cari nomor invoice terakhir hari ini 
-        $terakhir = static::where ('no_invoice', 'like', $prefix . '%')
-                            ->orderBy ('no_invoice')
-                            ->value('no_invoice');
+        $terakhir = static::where('no_invoice', 'like', $prefix . '%')
+                  ->orderByDesc('no_invoice')
+                  ->value('no_invoice');
 
-
+                  
         // 3. kalau ada: ambil 4 digit terakhir lalu tambah 1; kalau tidak mulai dari 1
         if ($terakhir) {
             $urutan = (int) substr($terakhir, -self::PANJANG_URUTAN) + 1;

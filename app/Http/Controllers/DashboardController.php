@@ -61,24 +61,35 @@ class DashboardController extends Controller
     /**
      * Dashboard Kasir — tampilkan statistik hari ini dari data nyata.
      */
-    public function kasirDashboard()
-    {
-        $userId = Auth::id();
-        $hariIni = now()->toDateString();
+  public function kasirDashboard()
+{
+    $userId = Auth::id();
+    $hariIni = now()->toDateString();
 
-        // Transaksi milik kasir yang login, dibuat hari ini
-        $transaksiHariIni = Transaksi::where('user_id', $userId)
-            ->whereDate('created_at', $hariIni);
+    // Transaksi milik kasir yang login, dibuat hari ini
+    $transaksiHariIni = Transaksi::where('user_id', $userId)
+        ->whereDate('created_at', $hariIni);
 
-        $stats = [
-            'transaksi_hari_ini'  => (clone $transaksiHariIni)->count(),
-            'pendapatan_hari_ini' => (clone $transaksiHariIni)->sum('total_harga'),
-            'item_terjual'        => DetailTransaksi::whereIn(
-                                        'transaksi_id',
-                                        (clone $transaksiHariIni)->pluck('id')
-                                     )->sum('jumlah'),
-        ];
+    $jumlahTransaksi = (clone $transaksiHariIni)->count();
+    $pendapatan      = (clone $transaksiHariIni)->sum('total_harga');
 
-        return view('dashboard.kasir', compact('stats'));
-    }
+    $stats = [
+        'transaksi_hari_ini'  => $jumlahTransaksi,
+        'pendapatan_hari_ini' => $pendapatan,
+        'rata_rata'           => $jumlahTransaksi > 0 ? $pendapatan / $jumlahTransaksi : 0,
+        'item_terjual'        => DetailTransaksi::whereIn(
+                                    'transaksi_id',
+                                    (clone $transaksiHariIni)->pluck('id')
+                                 )->sum('jumlah'),
+    ];
+
+    // 5 transaksi terakhir milik kasir ini (semua tanggal)
+    $transaksiTerbaru = Transaksi::with('details')
+        ->where('user_id', $userId)
+        ->latest()
+        ->take(5)
+        ->get();
+
+    return view('dashboard.kasir', compact('stats', 'transaksiTerbaru'));
+}
 }

@@ -117,7 +117,7 @@ Route::middleware('auth')->group(function () {
     // ================================================================
     // KASIR ROUTES
     // ================================================================
-    Route::middleware('role:kasir')->prefix('kasir')->name('kasir.')->group(function () {
+    Route::middleware('role:admin,kasir')->prefix('kasir')->name('kasir.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'kasirDashboard'])->name('dashboard');
 
         // ── Modul Transaksi Kasir (POS) — Stevani ──

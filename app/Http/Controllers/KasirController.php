@@ -35,10 +35,13 @@ class KasirController extends Controller
                 return $b;
             });
 
-        // Daftar kategori untuk filter dropdown
+         // Daftar kategori untuk filter dropdown
         $kategoris = Kategori::orderBy('nama')->get();
 
-        return view('kasir.pos', compact('barangs', 'kategoris'));
+        // Nomor invoice untuk badge di pojok kanan atas (hanya tampilan awal)
+        $noInvoice = Transaksi::buatNoInvoice();
+
+        return view('kasir.pos', compact('barangs', 'kategoris', 'noInvoice'));
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -137,9 +140,14 @@ class KasirController extends Controller
             $query->where('user_id', Auth::id());
         }
 
-        // Pencarian berdasarkan no_invoice
+        // Pencarian: no_invoice ATAU nama barang di detail transaksi
         if ($search = $request->input('cari')) {
-            $query->where('no_invoice', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('no_invoice', 'like', "%{$search}%")
+                  ->orWhereHas('details', function ($d) use ($search) {
+                      $d->where('nama_barang', 'like', "%{$search}%");
+                  });
+            });
         }
 
         // Filter berdasarkan kategori barang (lewat relasi details.barang)
