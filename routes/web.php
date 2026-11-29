@@ -13,6 +13,10 @@ use App\Http\Controllers\PemasukanController;
 use App\Http\Controllers\PengeluaranController;
 use App\Http\Controllers\PenjualanHarianController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Inventaris\BarangMasukController;
+use App\Http\Controllers\Inventaris\PenyesuaianStokController;
+use App\Http\Controllers\Inventaris\StokRiwayatController;
+use App\Http\Controllers\Inventaris\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -85,15 +89,30 @@ Route::middleware('auth')->group(function () {
         ->prefix('inventaris')
         ->as('inventaris.')
         ->group(function () {
-            // Barang CRUD
+                     // Barang CRUD
             Route::resource('barang', BarangController::class);
             // Kategori CRUD (tanpa show)
             Route::resource('kategori', KategoriController::class)->except(['show']);
 
+            // Supplier CRUD (tanpa show)
+            Route::resource('supplier', SupplierController::class)->except(['show']);
+
+            // Barang Masuk
+            Route::get('barang-masuk', [BarangMasukController::class, 'index'])->name('barang_masuk.index');
+            Route::get('barang-masuk/create', [BarangMasukController::class, 'create'])->name('barang_masuk.create');
+            Route::post('barang-masuk', [BarangMasukController::class, 'store'])->name('barang_masuk.store');
+
+            // Penyesuaian Stok
+            Route::get('penyesuaian-stok', [PenyesuaianStokController::class, 'index'])->name('penyesuaian_stok.index');
+            Route::get('penyesuaian-stok/create', [PenyesuaianStokController::class, 'create'])->name('penyesuaian_stok.create');
+            Route::post('penyesuaian-stok', [PenyesuaianStokController::class, 'store'])->name('penyesuaian_stok.store');
+
+            // Riwayat Stok (read-only)
+            Route::get('stok-riwayat', [StokRiwayatController::class, 'index'])->name('stok_riwayat.index');
+
             // Monitoring Kondisi Stok (Admin & Staff Barang)
             Route::get('monitoring-stok', [LaporanController::class, 'monitoringStok'])->name('monitoring_stok.index');
         });
-
     // ================================================================
     // KASIR ROUTES
     // ================================================================

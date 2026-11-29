@@ -106,6 +106,30 @@
                             'active' => 'inventaris.kategori.*',
                             'icon' => 'tag',
                         ],
+                                                [
+                            'label' => 'Supplier',
+                            'route' => 'inventaris.supplier.index',
+                            'active' => 'inventaris.supplier.*',
+                            'icon' => 'truck',
+                        ],
+                        [
+                            'label' => 'Barang Masuk',
+                            'route' => 'inventaris.barang_masuk.index',
+                            'active' => 'inventaris.barang_masuk.*',
+                            'icon' => 'package-plus',
+                        ],
+                        [
+                            'label' => 'Penyesuaian Stok',
+                            'route' => 'inventaris.penyesuaian_stok.index',
+                            'active' => 'inventaris.penyesuaian_stok.*',
+                            'icon' => 'clipboard-pen-line',
+                        ],
+                        [
+                            'label' => 'Riwayat Stok',
+                            'route' => 'inventaris.stok_riwayat.index',
+                            'active' => 'inventaris.stok_riwayat.*',
+                            'icon' => 'history',
+                        ],
                         [
                             'label' => 'Monitoring Stok',
                             'route' => 'inventaris.monitoring_stok.index',
