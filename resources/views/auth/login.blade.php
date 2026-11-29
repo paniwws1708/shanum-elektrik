@@ -6,15 +6,49 @@
     <title>Masuk — Shanum Elektrik</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        html, body {
+            height: 100%;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            background-color: #F7F1E5;
+        }
+        .login-wrapper {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #F7F1E5;
+        }
+        .login-wave {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 165%;
+            height: 34vh;
+            background-color: #162447;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .login-card {
+            background-color: #1b2d57;
+            padding: 2.25rem 2rem;
+            border-radius: 1rem;
+        }
         /* Input placeholder warna krem pudar */
         .login-input::placeholder { color: rgba(247,241,229,.45); }
         /* Fokus border krem penuh */
         .login-input:focus { outline: none; border-color: #F7F1E5 !important; }
     </style>
 </head>
-<body class="h-full" style="background-color:#F7F1E5; margin:0;">
+<body class="h-full">
 
-<div class="relative min-h-screen flex items-center justify-center overflow-hidden" style="background-color:#F7F1E5;">
+<div class="login-wrapper">
 
     {{-- ── Dekorasi pojok kanan atas: 3 bintang 4 sudut (hanya md ke atas) ── --}}
     <div class="absolute top-6 right-8 hidden md:flex items-start gap-5" style="z-index:1;">
@@ -47,18 +81,11 @@
     </div>
 
     {{-- ── Gelombang navy di bawah ── --}}
-    <div class="absolute bottom-0 left-1/2" style="
-        transform: translateX(-50%);
-        width: 170%;
-        height: 34vh;
-        background-color: #162447;
-        border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-        z-index: 0;
-    "></div>
+    <div class="login-wave"></div>
 
     {{-- ── Kartu login ── --}}
     <div class="relative w-full px-4" style="max-width:28rem; z-index:10;">
-        <div class="rounded-2xl px-8 py-9 shadow-2xl" style="background-color:#1b2d57;">
+        <div class="login-card shadow-2xl">
 
             {{-- Logo + nama --}}
             <div class="flex flex-col items-center mb-6">
@@ -85,7 +112,7 @@
             @endif
 
             {{-- Form --}}
-            <form method="POST" action="{{ route('login') }}">
+            <form method="POST" action="{{ route('login') }}" style="margin:0;">
                 @csrf
 
                 {{-- Email --}}
