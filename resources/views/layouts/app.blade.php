@@ -119,12 +119,6 @@
                             'icon' => 'package-plus',
                         ],
                         [
-                            'label' => 'Penyesuaian Stok',
-                            'route' => 'inventaris.penyesuaian_stok.index',
-                            'active' => 'inventaris.penyesuaian_stok.*',
-                            'icon' => 'clipboard-pen-line',
-                        ],
-                        [
                             'label' => 'Riwayat Stok',
                             'route' => 'inventaris.stok_riwayat.index',
                             'active' => 'inventaris.stok_riwayat.*',
@@ -156,16 +150,6 @@
                         {{ $menu['label'] }}
                     </a>
                 @endforeach
-
-                {{-- Pengajuan Restock (belum ada route) --}}
-                <a href="#"
-                   class="group flex items-center px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150"
-                   style="color:#c8d8ed;"
-                   onmouseover="this.style.backgroundColor='#1e3060'; this.style.color='#F7F1E5';"
-                   onmouseout="this.style.backgroundColor=''; this.style.color='#c8d8ed';">
-                    <i data-lucide="clipboard-list" class="mr-3 h-4 w-4 shrink-0" style="color:#8a9bb5;"></i>
-                    Pengajuan Restock
-                </a>
             @endif
 
             {{-- ---- ADMIN ONLY: Transaksi & Keuangan ---- --}}

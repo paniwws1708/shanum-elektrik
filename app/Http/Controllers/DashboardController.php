@@ -142,7 +142,6 @@ class DashboardController extends Controller
             'total_kategori' => $hasKategori ? Kategori::count() : 0,
             'stok_menipis' => $stokMenipisOnly + $stokHabis,
             'stok_habis' => $stokHabis,
-            'restock_aktif' => 0,
         ];
 
         $barangPerhatian = $hasBarang
@@ -153,9 +152,7 @@ class DashboardController extends Controller
                 ->get()
             : collect();
 
-        $pengajuanSaya = collect();
-
-        return view('dashboard.staff', compact('stats', 'barangPerhatian', 'pengajuanSaya'));
+        return view('dashboard.staff', compact('stats', 'barangPerhatian'));
     }
 
     /**
