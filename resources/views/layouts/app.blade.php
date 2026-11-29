@@ -135,6 +135,30 @@
                             'active' => 'inventaris.kategori.*',
                             'icon' => 'tag',
                         ],
+                                                [
+                            'label' => 'Supplier',
+                            'route' => 'inventaris.supplier.index',
+                            'active' => 'inventaris.supplier.*',
+                            'icon' => 'truck',
+                        ],
+                        [
+                            'label' => 'Barang Masuk',
+                            'route' => 'inventaris.barang_masuk.index',
+                            'active' => 'inventaris.barang_masuk.*',
+                            'icon' => 'package-plus',
+                        ],
+                        [
+                            'label' => 'Penyesuaian Stok',
+                            'route' => 'inventaris.penyesuaian_stok.index',
+                            'active' => 'inventaris.penyesuaian_stok.*',
+                            'icon' => 'clipboard-pen-line',
+                        ],
+                        [
+                            'label' => 'Riwayat Stok',
+                            'route' => 'inventaris.stok_riwayat.index',
+                            'active' => 'inventaris.stok_riwayat.*',
+                            'icon' => 'history',
+                        ],
                         [
                             'label' => 'Monitoring Stok',
                             'route' => 'inventaris.monitoring_stok.index',
@@ -175,6 +199,22 @@
 
             {{-- ---- ADMIN ONLY: Transaksi & Keuangan ---- --}}
             @if(auth()->user()->isAdmin())
+                @php
+                    $isAdminPosActive = request()->routeIs('kasir.pos') || request()->routeIs('kasir.store');
+                @endphp
+                <a href="{{ route('kasir.pos') }}"
+                   class="group flex items-center px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 {{ $isAdminPosActive ? 'font-semibold' : '' }}"
+                   @if($isAdminPosActive)
+                       style="background-color:#F7F1E5; color:#162447;"
+                   @else
+                       style="color:#c8d8ed;"
+                       onmouseover="this.style.backgroundColor='#1e3060'; this.style.color='#F7F1E5';"
+                       onmouseout="this.style.backgroundColor=''; this.style.color='#c8d8ed';"
+                   @endif>
+                    <i data-lucide="circle-plus" class="mr-3 h-4 w-4 shrink-0" style="{{ $isAdminPosActive ? 'color:#162447;' : 'color:#8a9bb5;' }}"></i>
+                    Transaksi Baru
+                </a>
+
                 @php
                     $isAdminTransaksiActive = request()->routeIs('kasir.riwayat') || request()->routeIs('kasir.show');
                 @endphp
