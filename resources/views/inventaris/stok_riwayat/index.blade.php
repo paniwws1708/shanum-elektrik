@@ -35,9 +35,6 @@
         <option value="keluar" {{ $tipe === 'keluar' ? 'selected' : '' }}>
             Barang Keluar
         </option>
-        <option value="penyesuaian" {{ $tipe === 'penyesuaian' ? 'selected' : '' }}>
-            Penyesuaian
-        </option>
     </select>
 
     <button
