@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BarangRusakReturController;
 use App\Http\Controllers\DashboardController;
@@ -73,6 +74,10 @@ Route::middleware('auth')->group(function () {
 
         // Log Aktivitas (Khusus Admin)
         Route::get('/log-aktivitas', [ActivityLogController::class, 'index'])->name('log-aktivitas.index');
+
+        // Manajemen Pengguna (Khusus Admin)
+        Route::resource('users', UserController::class)->except(['show', 'destroy']);
+        Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
     });
 
     // ================================================================
