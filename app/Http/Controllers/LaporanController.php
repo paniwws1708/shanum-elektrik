@@ -7,7 +7,6 @@ use App\Models\DetailTransaksi;
 use App\Models\Pemasukan;
 use App\Models\Pengeluaran;
 use App\Services\KeuanganService;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +44,6 @@ class LaporanController extends Controller
         $ringkasan = KeuanganService::ringkasan($startDate, $endDate);
 
         // Mengambil daftar rincian pemasukan & pengeluaran pada periode tersebut
-        // Mengambil daftar rincian pemasukan & pengeluaran pada periode tersebut
         $daftarPemasukan = Pemasukan::antara($startDate, $endDate)->latest('tanggal')->get();
         $daftarPengeluaran = Pengeluaran::antara($startDate, $endDate)->latest('tanggal')->get();
 
@@ -66,12 +64,11 @@ class LaporanController extends Controller
         return view('laporan.index', $data);
     }
 
-    public function exportPdf(Request $request)
+    public function cetakPdf(Request $request)
     {
         $data = $this->getDataLaporan($request);
-        $pdf = Pdf::loadView('laporan.pdf', $data)->setPaper('a4', 'portrait');
 
-        return $pdf->download("Laporan-Keuangan-{$data['startDate']}-sd-{$data['endDate']}.pdf");
+        return view('laporan.pdf', $data);
     }
 
     public function exportExcel(Request $request)
