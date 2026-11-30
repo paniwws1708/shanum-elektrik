@@ -173,6 +173,7 @@
             {{ $transaksis->links() }}
         </div>
     @endif
+
 </div>
 
 @endsection

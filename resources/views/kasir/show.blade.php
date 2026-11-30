@@ -9,21 +9,15 @@
 
 @section('content')
 
-<div class="max-w-2xl mx-auto">
-
-    {{-- Tombol kembali --}}
-    <div class="mb-4">
-        <a href="{{ route('kasir.riwayat') }}"
-           class="inline-flex items-center text-sm font-medium transition-colors"
-           style="color:#8a9bb5;"
-           onmouseover="this.style.color='#162447';"
-           onmouseout="this.style.color='#8a9bb5';">
-            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-            </svg>
-            Kembali ke Riwayat
-        </a>
-    </div>
+        {{-- Header struk --}}
+        <div class="px-6 py-5 flex items-center justify-between" style="border-bottom:1px solid #EDE5D4;">
+            <div>
+                <h3 class="text-base font-bold" style="color:#162447;">Shanum Elektrik</h3>
+                <p class="text-xs mt-0.5" style="color:#8a9bb5;">Struk Pembayaran</p>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full"
+                  style="background-color:#D6EBDA; color:#1F5C34;">Selesai</span>
+        </div>
 
     {{-- Kartu struk --}}
     <div class="bg-white rounded-2xl shadow-sm overflow-hidden" style="border:1px solid #EDE5D4;">

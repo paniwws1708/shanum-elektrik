@@ -30,10 +30,21 @@ class LoginController extends Controller
         $remember = $request->boolean('remember');
 
         if (Auth::attempt($credentials, $remember)) {
+            $user = Auth::user();
+
+            if (! $user->isActive()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Akun Anda telah dinonaktifkan. Silakan hubungi Admin.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
 
             // Redirect berdasarkan role
-            $user = Auth::user();
             ActivityLog::catat('Auth', 'login', "{$user->name} login ke sistem", $user->id);
 
             return match ($user->role) {

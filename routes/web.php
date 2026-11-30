@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BarangRusakReturController;
 use App\Http\Controllers\DashboardController;
@@ -13,6 +14,9 @@ use App\Http\Controllers\PemasukanController;
 use App\Http\Controllers\PengeluaranController;
 use App\Http\Controllers\PenjualanHarianController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Inventaris\BarangMasukController;
+use App\Http\Controllers\Inventaris\StokRiwayatController;
+use App\Http\Controllers\Inventaris\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -69,6 +73,10 @@ Route::middleware('auth')->group(function () {
 
         // Log Aktivitas (Khusus Admin)
         Route::get('/log-aktivitas', [ActivityLogController::class, 'index'])->name('log-aktivitas.index');
+
+        // Manajemen Pengguna (Khusus Admin)
+        Route::resource('users', UserController::class)->except(['show', 'destroy']);
+        Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
     });
 
     // ================================================================
@@ -85,19 +93,29 @@ Route::middleware('auth')->group(function () {
         ->prefix('inventaris')
         ->as('inventaris.')
         ->group(function () {
-            // Barang CRUD
+                     // Barang CRUD
             Route::resource('barang', BarangController::class);
             // Kategori CRUD (tanpa show)
             Route::resource('kategori', KategoriController::class)->except(['show']);
 
+            // Supplier CRUD (tanpa show)
+            Route::resource('supplier', SupplierController::class)->except(['show']);
+
+            // Barang Masuk
+            Route::get('barang-masuk', [BarangMasukController::class, 'index'])->name('barang_masuk.index');
+            Route::get('barang-masuk/create', [BarangMasukController::class, 'create'])->name('barang_masuk.create');
+            Route::post('barang-masuk', [BarangMasukController::class, 'store'])->name('barang_masuk.store');
+
+            // Riwayat Stok (read-only)
+            Route::get('stok-riwayat', [StokRiwayatController::class, 'index'])->name('stok_riwayat.index');
+
             // Monitoring Kondisi Stok (Admin & Staff Barang)
             Route::get('monitoring-stok', [LaporanController::class, 'monitoringStok'])->name('monitoring_stok.index');
         });
-
     // ================================================================
     // KASIR ROUTES
     // ================================================================
-    Route::middleware('role:kasir')->prefix('kasir')->name('kasir.')->group(function () {
+    Route::middleware('role:admin,kasir')->prefix('kasir')->name('kasir.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'kasirDashboard'])->name('dashboard');
 
         // ── Modul Transaksi Kasir (POS) — Stevani ──

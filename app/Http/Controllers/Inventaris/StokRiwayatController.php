@@ -32,7 +32,7 @@ class StokRiwayatController extends Controller
         // Filter berdasarkan tipe perubahan stok.
         $tipe = $request->query('tipe', '');
 
-        $tipeValid = ['masuk', 'keluar', 'penyesuaian'];
+        $tipeValid = ['masuk', 'keluar'];
 
         if (in_array($tipe, $tipeValid, true)) {
             $query->where('tipe', $tipe);
