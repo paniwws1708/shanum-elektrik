@@ -88,8 +88,7 @@
                     <i data-lucide="users" class="mr-3 h-4 w-4 shrink-0" style="{{ $isUsersActive ? 'color:#162447;' : 'color:#8a9bb5;' }}"></i>
                     Manajemen Pengguna
                 </a>
-                
-                
+            @endif
 
             {{-- ---- ADMIN & STAFF_BARANG ---- --}}
             @if(auth()->user()->isAdmin() || auth()->user()->isStaffBarang())
@@ -186,9 +185,7 @@
                     <i data-lucide="shopping-cart" class="mr-3 h-4 w-4 shrink-0" style="{{ $isAdminTransaksiActive ? 'color:#162447;' : 'color:#8a9bb5;' }}"></i>
                     Transaksi
                 </a>
-                @endif
 
-                
                 @php
                     $isKeuanganActive = request()->routeIs('keuangan.*');
                 @endphp
@@ -223,7 +220,6 @@
                     <i data-lucide="shopping-cart" class="mr-3 h-4 w-4 shrink-0" style="{{ $isPosActive ? 'color:#162447;' : 'color:#8a9bb5;' }}"></i>
                     Transaksi Baru
                 </a>
-                
 
                 @php
                     $isRiwayatActive = request()->routeIs('kasir.riwayat') || request()->routeIs('kasir.show');

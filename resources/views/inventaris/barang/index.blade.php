@@ -147,22 +147,32 @@
                             </td>
 
                             <td class="whitespace-nowrap py-3 px-3 text-center">
-                                @if($stok <= 0)
-                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                          style="background-color:#fee2e2; color:#991b1b;">
-                                        {{ $stok }} Habis
-                                    </span>
-                                @elseif($stok <= (int) $barang->stok_minimum)
-                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                          style="background-color:#fee2e2; color:#991b1b;">
-                                        {{ $stok }} Menipis
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                          style="background-color:#dcfce7; color:#166534;">
-                                        {{ $stok }} Aman
-                                    </span>
-                                @endif
+    @if($stok <= 0)
+        {{-- Stok habis --}}
+        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              style="background-color:#fee2e2; color:#991b1b;">
+            {{ $stok }} Habis
+        </span>
+    @elseif($stok <= 5)
+        {{-- Stok menipis --}}
+        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              style="background-color:#fee2e2; color:#991b1b;">
+            {{ $stok }} Menipis
+        </span>
+    @elseif($stok <= 20)
+        {{-- Stok sedang --}}
+        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              style="background-color:#fef3c7; color:#92400e;">
+            {{ $stok }} Sedang
+        </span>
+    @else
+        {{-- Stok aman --}}
+        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              style="background-color:#dcfce7; color:#166534;">
+            {{ $stok }} Aman
+        </span>
+    @endif
+</td>
                             </td>
 
                             <td class="py-3 px-3" style="color:#5a7398;">
