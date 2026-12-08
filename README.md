@@ -61,7 +61,7 @@ Laravel 12, PHP 8.2+, MySQL, Blade, Tailwind CSS, Alpine.js, Vite.
 4. Buat database kosong di MySQL, lalu ubah bagian database di file `.env`:
    ```
    DB_CONNECTION=mysql
-   DB_DATABASE=nama_database
+   DB_DATABASE=shanum_elektrik
    DB_USERNAME=root
    DB_PASSWORD=
    ```
